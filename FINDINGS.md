@@ -12,4 +12,6 @@ Each result has an independently computed exact dual certificate. The checker re
 
 The paper uses multiplicative ex-interim optimality: the utility loss must be controlled at each supported group/signal, including rare groups. Its universal fairness definition quantifies over every finite action space and utility menu. A successful review of these four menus cannot prove that universal property. Linear programming, mixed policies and minimax duality are established mathematics. No new fairness theorem, full theorem proof certification or deployed policy-suitability claim is made.
 
-Original first outputs and logs are retained. A fresh execution and independent checker reproduced the complete results and certificate files byte for byte. The next steps are a source-bound interactive posterior/policy/certificate review and public release verification. No outreach sent.
+Original first outputs and logs are retained. A fresh execution and independent checker reproduced the complete results and certificate files byte for byte. The companion application exposes the posterior, policy controls and dual witness, with exact draft calculations and review export. Release verification is recorded separately. No outreach sent.
+
+The first actual Linux run at public head13536de107a98ce62cff54112522e47d382f7c35, CI49459460399, independently reproduced both result and certificate JSON byte for byte. FIRST_LINUX_COMPARISON.json binds that receipt to its original run/artifact; this is finite cross-platform evidence, not universal fairness validation.

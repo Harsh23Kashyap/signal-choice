@@ -1,0 +1,23 @@
+{
+  "head": "13536de107a98ce62cff54112522e47d382f7c35",
+  "run": 49459460399,
+  "artifact": 16840963625,
+  "receipt": {
+    "state": "passed",
+    "files": [
+      {
+        "file": "results.json",
+        "equal": true,
+        "saved_sha256": "a85b372fb34f358d1571cdb8953a6b4b795669efa4e7c0cca24de013d4880dc9",
+        "fresh_sha256": "a85b372fb34f358d1571cdb8953a6b4b795669efa4e7c0cca24de013d4880dc9"
+      },
+      {
+        "file": "independent-validation.json",
+        "equal": true,
+        "saved_sha256": "6a76098824b303f12781520c602dc718989c359b34906481417877baf726cb3d",
+        "fresh_sha256": "6a76098824b303f12781520c602dc718989c359b34906481417877baf726cb3d"
+      }
+    ],
+    "scope": "Exact finite cohort and certificate equality, not universal fairness or real-data validation."
+  }
+}

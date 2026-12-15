@@ -1,0 +1,15 @@
+# A third action can matter in a fixed utility review
+
+This is an authored finite-menu extension of Morgan and Pass, Paradoxes in Fair Computer-Aided Decision Making (arXiv1711.11066v2). It uses exact arithmetic to inspect specific menus. It does not certify rational fairness for every possible utility function, validate a trained classifier, or guide real individual decisions.
+
+The prospectively frozen grid has 42 prior triples, five group-independent class-to-signal channels, and four utility menus: 840 cases and 1,848 supported signal games. There are three classes/groups, three identity actions and, in three menus, an additional constant safe action. Fair treatment is exact by the common conditional signal channel. Priors, utilities and comparisons are authored and overlapping; no population significance claim is made.
+
+Primary: unrestricted mixtures improve worst-signal multiplicative utility retention over the exact best policy restricted to two actions in 24 cases, tie in 816 and regress in none. The largest exact increase is 13/75; median increase is zero. Zero regression follows from nesting the allowed policies and is not evidence of a new algorithm. All retained values are relative to the best group-aware action utility at each supported signal, not group-averaged accuracy.
+
+The first positive case is 0060: an uninformative signal with prior indices (0,1,4), identity utilities and no safe action. The unrestricted value is 8/15 versus 2/5 for the exact two-action and pure policies. Uniform randomization over all three actions already attains 8/15 there. The useful extension is an exact finite-menu diagnostic and its certificate, not a claim that a new optimization method beats established minimax methods or a strong uniform control.
+
+Each result has an independently computed exact dual certificate. The checker reconstructs every posterior and expected utility from the frozen grid, verifies primal feasibility and attainment, and solves the transposed dual for the full menu and every two-action subset. Exact equality proves the finite optimum and the strongest restricted control. The paper-inspired two-group anchor independently gives half-half mixing with retention3/4 versus1/2for the best pure policy.
+
+The paper uses multiplicative ex-interim optimality: the utility loss must be controlled at each supported group/signal, including rare groups. Its universal fairness definition quantifies over every finite action space and utility menu. A successful review of these four menus cannot prove that universal property. Linear programming, mixed policies and minimax duality are established mathematics. No new fairness theorem, full theorem proof certification or deployed policy-suitability claim is made.
+
+Original first outputs and logs are retained. A fresh execution and independent checker reproduced the complete results and certificate files byte for byte. The next steps are a source-bound interactive posterior/policy/certificate review and public release verification. No outreach sent.

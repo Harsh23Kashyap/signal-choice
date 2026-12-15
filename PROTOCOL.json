@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "source": "https://arxiv.org/abs/1711.11066v2",
+  "question": "For a fixed finite utility menu with three groups/classes and a group-independent signal, does an unrestricted group-independent mixed action policy improve worst-signal multiplicative utility retention over the exact best policy using at most two actions per signal?",
+  "scope": "Authored finite-menu extension of paper Definitions3\u20135/Claim2; not a universal rational-fairness certificate, trained classifier, paper theorem proof or operational decision tool. No real people or protected attributes.",
+  "priors": "Six lexicographically sorted unique permutations of(1/8,2/8,5/8), plus(1/3,1/3,1/3); all35 unordered distinct triples plus7equal-prior triples; group labels0,1,2.",
+  "group_weights": "Equal1/3 for cohort bookkeeping; ex-interim objective does not average over group probabilities.",
+  "channels": [
+    {
+      "id": "uninformative",
+      "class_rows": [
+        [
+          "1/2",
+          "1/2"
+        ],
+        [
+          "1/2",
+          "1/2"
+        ],
+        [
+          "1/2",
+          "1/2"
+        ]
+      ]
+    },
+    {
+      "id": "ordered",
+      "class_rows": [
+        [
+          "1/8",
+          "7/8"
+        ],
+        [
+          "1/2",
+          "1/2"
+        ],
+        [
+          "7/8",
+          "1/8"
+        ]
+      ]
+    },
+    {
+      "id": "reversed",
+      "class_rows": [
+        [
+          "7/8",
+          "1/8"
+        ],
+        [
+          "1/2",
+          "1/2"
+        ],
+        [
+          "1/8",
+          "7/8"
+        ]
+      ]
+    },
+    {
+      "id": "focused",
+      "class_rows": [
+        [
+          "7/8",
+          "1/8"
+        ],
+        [
+          "1/8",
+          "7/8"
+        ],
+        [
+          "1/8",
+          "7/8"
+        ]
+      ]
+    },
+    {
+      "id": "perfect_reveal",
+      "class_rows": [
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "1"
+        ]
+      ]
+    }
+  ],
+  "utilities": "Identity3class/actions, and identity plus one constant safe action at1/8,1/4,1/2. Utility depends on class and action only, never group/signal.",
+  "cohort_counts": {
+    "prior_triples": 42,
+    "channels": 5,
+    "contexts": 210,
+    "utility_menus": 4,
+    "context_menu_cases": 840,
+    "supported_signal_games": 1848
+  },
+  "posterior": "Exact Bayes Fraction joint prior[class]*channel[class,signal] divided by positive group-signal mass; skip unsupported signal only with explicit certificate. Cohort supports all signals in each group.",
+  "objective": "At each signal, B_g=max_action EU[g,action]; R_g,a=EU/B_g. Maximize t subject sum_a p_a R_g,a>=t for all groups, sum p=1,p>=0. Group-independent p. Overall case value=min over supported signal t_s. Deviation factor=1/t, epsilon=log(1/t); retain exact rational t. B_g=0 is vacuous, expected none in cohort.",
+  "methods": [
+    "best_pure_minimax_per_signal",
+    "uniform_all_actions",
+    "exact_best_two_action_mixture_per_signal",
+    "exact_all_action_mixture_per_signal",
+    "group_aware_best_upper_control"
+  ],
+  "two_action_control": "Enumerate all action subsets of size1or2; exact endpoint and line-intersection optimum per signal, not a probability grid or averaged objective.",
+  "all_action_solver": "Exact Fraction vertex enumeration of primal simplex/game constraints. No floating optimizer, fit or outcome-dependent tolerance.",
+  "independent_validator": "Separate transposed dual optimizer and exact primal/dual equality; independently rebuild all prior/channel/posteriors from named grid and reconstruct all strategy utilities, subset feasibility, primary counts. Do not import runner solver in checker.",
+  "tie_rule": "Choose lexicographically smallest rational tuple among optimal vertices; duplicate vertices allowed during enumeration, output normalized sorted records. No outcome-based pruning.",
+  "primary": "All840 fixed context/menu cases: unrestricted minus exact best-two worst-signal retention. Report improved/tied/regressed exact counts and min/median/max deltas; zero-regression is a nesting invariant, not empirical novelty. No statistical significance/population claims.",
+  "secondary": "All per-signal games and strong controls, fair treatment maxratio, predictive parity maxratio, pure versus mixed gap, support size, perfect-reveal/equal-prior controls. No certified-safe threshold.",
+  "anchor": "Two-group posterior1/9and4/9, identity Risky(class1)/Safeconstant2/9; half-half exactt3/4, bestpuret1/2. Closed-form proof check, separate from840cohort.",
+  "zero_distance": "mu(0,0)=0; onezero/onepositive -> infinite, never add smoothing. Store multiplicative maxratio as exact Fraction or infinity; logarithms display only.",
+  "examples": "Deterministic first case in canonical ordering with positive all-vs-two improvement; first tie; first pure-mixture gain; fixed perfect reveal. If a category absent, report absent rather than manufacture example.",
+  "public_application": "Neutral signal-policy review, posterior table, group utility retention, policy simplex and exact primal/dual certificate export. Illustrative machine-batch labels, no actual individual decision guidance.",
+  "first_failure_policy": "Immutable first-run outcomes/logs; amend before rerun and retain any partial output. No rerun just for a more favorable result.",
+  "cpu_only": true,
+  "outreach": false
+}

@@ -1,0 +1,12 @@
+Font: Big Shoulders
+Designer: Patric King
+Licence: SIL Open Font License 1.1 (ofl/)
+Licence files: OFL.txt
+Source: https://fonts.google.com/specimen/Big+Shoulders
+CSS2 request: https://fonts.googleapis.com/css2?family=Big+Shoulders:opsz,wght@10..72,100..900&display=swap
+Retrieved: 2026-12-12 (UTC) by fonts.py (/ui skill)
+Files:
+  big-shoulders-normal-100-900-latin.woff2  (normal 100 900, latin)
+  OFL.txt  (licence)
+
+Licence reminder: keep the licence file with the fonts; do not sell the fonts on their own.

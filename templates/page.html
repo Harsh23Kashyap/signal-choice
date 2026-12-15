@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f0f2ed" />
+    <meta
+      name="description"
+      content="Inspect exact mixed policies, posterior probabilities and mathematical certificates in a fixed finite-menu study of fair decision making."
+    />
+    <title>Signal / Choice — inspect the incentive</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      :root {
+        --font-scale: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#workspace">Skip to the policy bench</a>
+    <main id="ui-content">
+      <header>
+        <a class="brand" href="#">Signal <span>/</span> Choice</a>
+        <div class="header-actions">
+          <button id="theme" aria-pressed="false">Dark view</button
+          ><button id="motion" aria-pressed="false">Motion off</button>
+        </div>
+      </header>
+      <section class="intro">
+        <h1>Two actions<br />can fall short.</h1>
+        <div>
+          <p class="lead">
+            A classifier can treat groups equally while leaving different
+            incentives to act. Open a finite example, compare the policies, and
+            check the certificate.
+          </p>
+          <details class="scope">
+            <summary>Authored examples, with a precise boundary</summary>
+            <p>
+              A companion to Morgan and Pass,
+              <a href="https://arxiv.org/abs/1711.11066v2"
+                >Paradoxes in Fair Computer-Aided Decision Making</a
+              >. These are 840 fixed mathematical cases. A certificate for one
+              utility menu does not prove the paper’s fairness condition for
+              every possible menu. Batch labels are illustrative; this is not a
+              tool for decisions about actual people.
+            </p>
+          </details>
+        </div>
+      </section>
+      <nav aria-label="Workspaces">
+        <button data-tab="bench" aria-current="page">Policy bench</button
+        ><button data-tab="results">All results</button
+        ><button data-tab="source">Source & proof</button>
+      </nav>
+      <div id="workspace" tabindex="-1" contenteditable="false">
+        <p id="load-status" role="status">Loading the fixed study…</p>
+        <div id="load-error" role="alert" hidden>
+          <p id="error-text"></p>
+          <button id="retry">Retry saved case</button>
+        </div>
+        <section id="bench" class="workspace" aria-label="Policy bench">
+          <div class="example-strip">
+            <button data-example="first_gain">A third action helps</button
+            ><button data-example="largest_gain">Largest measured gap</button
+            ><button data-example="perfect_reveal">Class revealed</button
+            ><button data-example="safe_menu">Four-action menu</button>
+          </div>
+          <details class="case-browser">
+            <summary id="case-summary">Browse the fixed cases</summary>
+            <div class="search-row">
+              <label
+                >Find a case<input
+                  id="search"
+                  type="search"
+                  placeholder="Case number or channel" /></label
+              ><label
+                >Channel<select id="channel-filter">
+                  <option value="">All five channels</option>
+                  <option value="uninformative">No class information</option>
+                  <option value="ordered">Ordered noisy signal</option>
+                  <option value="reversed">Reversed noisy signal</option>
+                  <option value="focused">Class 1 focused signal</option>
+                  <option value="perfect_reveal">Class revealed</option>
+                </select></label
+              ><label
+                >Comparison<select id="outcome-filter">
+                  <option value="">All cases</option>
+                  <option value="gain">More than two actions helps</option>
+                  <option value="tie">Two actions suffice</option>
+                </select></label
+              ><button id="clear-search">Clear filters</button>
+            </div>
+            <div id="case-list"></div>
+            <div class="pager">
+              <button id="previous">Previous cases</button
+              ><span id="case-count"></span
+              ><button id="next">Next cases</button>
+            </div>
+          </details>
+          <div id="case-data" hidden>
+            <div class="case-heading">
+              <div>
+                <p id="case-label" class="small"></p>
+                <h2 id="case-title"></h2>
+                <p id="case-description"></p>
+              </div>
+              <label>Observed signal<select id="signal"></select></label>
+            </div>
+            <div class="flow-head">
+              <div class="stage active" data-stage="1">
+                <span>1</span> Class probabilities
+              </div>
+              <div class="stage" data-stage="2">
+                <span>2</span> Shared policy
+              </div>
+              <div class="stage" data-stage="3">
+                <span>3</span> Retained utility
+              </div>
+              <div class="stage" data-stage="4"><span>4</span> Exact bound</div>
+            </div>
+            <div class="instrument">
+              <section class="posterior">
+                <h3>After observing the signal</h3>
+                <p class="small">
+                  Each row is a batch’s posterior class distribution. The signal
+                  channel itself is identical across batches, conditional on
+                  class.
+                </p>
+                <div id="posterior-bars"></div>
+                <details>
+                  <summary>Prior, channel and exact posterior</summary>
+                  <div id="bayes-table" class="table-scroll"></div>
+                  <p class="small">
+                    Posterior ∝ prior × signal likelihood. All arithmetic in the
+                    saved study uses exact fractions.
+                  </p>
+                </details>
+              </section>
+              <section class="policy">
+                <h3>Use the same mix for every batch</h3>
+                <div
+                  id="policy-buttons"
+                  class="segmented"
+                  aria-label="Saved policy comparisons"
+                ></div>
+                <svg
+                  id="simplex"
+                  viewBox="0 0 420 330"
+                  role="img"
+                  aria-labelledby="simplex-title simplex-desc"
+                >
+                  <title id="simplex-title">Action mixture</title>
+                  <desc id="simplex-desc">
+                    Exact action probabilities appear below.
+                  </desc>
+                </svg>
+                <p id="policy-caption" class="small"></p>
+                <div id="policy-probabilities"></div>
+              </section>
+              <section class="utility">
+                <h3>Keep the worst batch visible</h3>
+                <p class="small">
+                  Utility as a share of that batch’s best group-aware action.
+                  One is the upper control; a larger share means a smaller
+                  incentive to deviate.
+                </p>
+                <output id="retention-value"></output>
+                <p id="retention-fraction"></p>
+                <div id="retention-bars"></div>
+                <p id="deviation"></p>
+                <p id="comparison-note" class="comparison-note"></p>
+              </section>
+            </div>
+            <div class="story-controls">
+              <button id="play">Explain in 4 steps</button
+              ><button id="stop" disabled>Stop</button
+              ><button id="step">Next static step</button>
+              <p id="story-status" role="status">
+                Select a policy to compare its retained utility.
+              </p>
+            </div>
+            <section class="certificate">
+              <div>
+                <h3>The full-mixture optimum has a certificate.</h3>
+                <p>
+                  Group weights put an upper bound on every available action.
+                  The saved full mixture reaches that bound. These two facts
+                  certify the optimum for this signal and menu.
+                </p>
+              </div>
+              <div>
+                <p id="certificate-equality"></p>
+                <button id="show-proof">Inspect exact certificate</button>
+              </div>
+            </section>
+            <details id="proof-details">
+              <summary>Primal, dual and the two-action bounds</summary>
+              <pre id="proof-values"></pre>
+              <p class="small">
+                The saved certificate belongs to the full-mixture optimum,
+                regardless of which comparison is selected. A menu-specific
+                bound is not a universal fairness certificate.
+              </p>
+            </details>
+            <details id="draft-details">
+              <summary>Try your own action weights</summary>
+              <p>
+                Choose integer weights; their normalized fractions define a
+                group-independent mixture for the selected signal. This
+                calculates a draft’s utility from saved posteriors. It does not
+                solve a new optimization problem. Other signals retain the
+                selected saved comparison policy.
+              </p>
+              <div id="draft-controls"></div>
+              <button id="copy-policy">Start from selected policy</button
+              ><button id="discard-draft">Discard draft</button>
+              <p id="draft-result" role="status"></p>
+            </details>
+            <section class="review">
+              <div>
+                <h3>Keep the question with the evidence.</h3>
+                <label
+                  >Review note<textarea
+                    id="note"
+                    maxlength="4000"
+                    rows="3"
+                    placeholder="Which assumption or utility menu would you test next?"
+                  ></textarea>
+                </label>
+              </div>
+              <div class="review-actions">
+                <button id="save">Save locally</button
+                ><button id="restore">Restore saved</button
+                ><button id="undo">Undo restore</button
+                ><button id="clear-saved">Clear saved review</button
+                ><button id="export" class="primary">Export this review</button>
+                <p id="review-status" role="status"></p>
+              </div>
+            </section>
+          </div>
+        </section>
+        <section id="results" class="workspace" aria-label="All results" hidden>
+          <h2>Most cases tie. Some need a third choice.</h2>
+          <p>
+            The full mixture improves worst-signal retention in
+            <strong>24 of 840</strong> fixed cases; 816 tie. Eight of those 24
+            improvements also tie the uniform control. No regressions are
+            possible because the full policy set includes every two-action
+            policy.
+          </p>
+          <div class="result-plot">
+            <svg
+              id="scatter"
+              viewBox="0 0 800 390"
+              role="img"
+              aria-label="Full-mixture versus best-two-action utility retention"
+            ></svg>
+            <div>
+              <h3>A finite comparison, not a new optimizer.</h3>
+              <p>
+                The largest exact increase is <strong>13/75</strong>. The median
+                increase is zero. The saved dual bounds make each optimum
+                inspectable.
+              </p>
+              <p>
+                Three classes and batches, five shared signal channels, four
+                utility menus. Priors overlap across cases; these are not
+                independent population samples.
+              </p>
+            </div>
+          </div>
+          <label
+            >Show results<select id="table-filter">
+              <option value="all">All 840 cases</option>
+              <option value="gain">24 improved cases</option>
+              <option value="tie">816 tied cases</option>
+            </select></label
+          >
+          <div class="table-scroll">
+            <table>
+              <caption>
+                Worst supported signal for each case. All values are exact
+                fractions.
+              </caption>
+              <thead>
+                <tr>
+                  <th>Case</th>
+                  <th>Channel</th>
+                  <th>Safe utility</th>
+                  <th>Full mixture</th>
+                  <th>Best two</th>
+                  <th>Uniform</th>
+                  <th>Open</th>
+                </tr>
+              </thead>
+              <tbody id="result-rows"></tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <button id="table-prev">Previous rows</button
+            ><span id="table-count"></span
+            ><button id="table-next">Next rows</button>
+          </div>
+          <details>
+            <summary>Stronger controls and validation</summary>
+            <p>
+              Against the best pure policy, the full mixture improves 476 cases
+              and ties 364. Against uniform mixing over all available actions,
+              it improves 831 and ties nine. These are different controls; eight
+              uniform ties occur among the 24 primary improvements. Group-aware
+              best response is the upper control of one.
+            </p>
+            <p>
+              All 1,848 games have exact full-menu and two-action-subset dual
+              checks. An independent checker reconstructs the cohort, Bayes
+              posteriors, utility values and primary counts. A fresh execution
+              reproduced the results and all certificate JSON byte for byte.
+            </p>
+          </details>
+        </section>
+        <section
+          id="source"
+          class="workspace source"
+          aria-label="Source and proof"
+          hidden
+        >
+          <h2>What is being certified?</h2>
+          <p class="source-lead">
+            The best group-independent action mix for one fixed signal and
+            utility menu. The paper’s broader fairness definition asks about
+            every possible menu.
+          </p>
+          <div class="source-grid">
+            <article>
+              <h3>The source</h3>
+              <p>
+                Andrew Morgan and Rafael Pass,
+                <a href="https://arxiv.org/abs/1711.11066v2"
+                  >Paradoxes in Fair Computer-Aided Decision Making</a
+                >. This study uses the pinned 25-page version, including
+                definitions, proofs and appendices. Definitions 3–5 use
+                multiplicative, ex-interim optimality: control utility loss at
+                each supported group and signal.
+              </p>
+              <p>
+                The two-action Risky/Safe construction in Claim 2 motivates the
+                extension. Its exact anchor has posteriors 1/9 and 4/9 and safe
+                utility 2/9; half-half mixing retains 3/4 of best utility,
+                versus 1/2 for the best pure policy.
+              </p>
+            </article>
+            <article>
+              <h3>The extension</h3>
+              <p>
+                For each group, divide every action’s expected utility by that
+                group’s best action utility. Find the shared mixture that
+                maximizes the smallest retained share. The best two-action
+                control optimizes each pair exactly at every signal; it is not a
+                coarse probability grid.
+              </p>
+              <p>
+                This is standard finite minimax optimization. Exact primal
+                probabilities and independently solved dual group weights
+                certify the finite optimum. The extension is an inspectable
+                multi-action diagnostic, not a new fairness theorem or
+                optimizer.
+              </p>
+            </article>
+          </div>
+          <details open>
+            <summary>Fixed cohort and exact objective</summary>
+            <p>
+              Seven positive three-class priors: the six permutations of (1, 2,
+              5)/8, plus uniform. All 35 distinct unordered triples and seven
+              equal-prior controls, five shared channels, four utility menus:
+              840 cases and 1,848 supported signal games.
+            </p>
+            <p>
+              Utilities are class-identity actions, with optional constant safe
+              utility 1/8, 1/4 or 1/2. All are bounded in [0, 1] and independent
+              of group. The objective takes the worst group at each signal, then
+              the worst supported signal; it does not average away rare groups.
+            </p>
+            <p>
+              If retained utility is t, the best deviation factor is 1/t and the
+              paper-style approximation parameter is ln(1/t). Zero retention
+              means an unbounded factor. No safe-use threshold is claimed.
+            </p>
+          </details>
+          <details>
+            <summary>Reading the certificate</summary>
+            <p>
+              Let R[g, a] be normalized utility. A policy p guarantees at least
+              t when every group’s sum R[g, a]p[a] is at least t. Dual weights λ
+              sum to one and bound every action’s sum λ[g]R[g, a] by t. Equality
+              proves the optimum. The independent checker uses a transposed dual
+              solver with integer determinants, separate from the runner’s
+              rational Gaussian elimination.
+            </p>
+            <p>
+              The original nine scientific files are sealed. Prospective local
+              commits: protocol 9d38134; runner/checker 2e09dd1; first outcomes
+              e9d24a2. A local chronology is not external preregistration.
+              Python standard-library exact fractions; no trained models or
+              author code execution.
+            </p>
+          </details>
+          <details>
+            <summary>Scope, dates and application</summary>
+            <p>
+              The source PDF’s margin says 31 January 2018 and its cover says 9
+              October 2018; the author bibliography lists AIES 2019. These are
+              recorded separately. Reading the proof is not independent
+              certification of every printed proof step.
+            </p>
+            <p>
+              The application uses neutral authored batch labels. It does not
+              recommend decisions about actual people, establish operational
+              fairness, or measure classifier accuracy. Testing four menus
+              cannot establish a property quantified over every action space and
+              utility function. Postprocessing a shared signal is distinct from
+              observing group information and acting on it.
+            </p>
+            <p>
+              A three-action simplex shows all three probabilities. For
+              four-action menus the application uses four explicit allocation
+              bars. Drafts are derived calculations; saved optimality
+              certificates stay attached to their original case.
+            </p>
+          </details>
+          <p>
+            <a href="https://github.com/Harsh23Kashyap/signal-choice"
+              >Code, complete fixed results and independent certificates</a
+            >
+          </p>
+        </section>
+      </div>
+      <footer>
+        <span>Keep the incentives and the assumptions in view.</span
+        ><a href="https://arxiv.org/abs/1711.11066v2">Read the paper</a
+        ><a href="https://github.com/Harsh23Kashyap/signal-choice"
+          >Code & evidence</a
+        >
+      </footer>
+    </main>
+  </body>
+</html>

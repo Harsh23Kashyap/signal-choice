@@ -1,0 +1,24 @@
+{
+  "scope": "Descriptive aggregation of registered secondary controls; finite overlapping authored grid, no population inference.",
+  "comparisons": {
+    "pure": {
+      "improved": 476,
+      "tied": 364,
+      "regressed": 0,
+      "maximum_delta": "2/5"
+    },
+    "two": {
+      "improved": 24,
+      "tied": 816,
+      "regressed": 0,
+      "maximum_delta": "13/75"
+    },
+    "uniform": {
+      "improved": 831,
+      "tied": 9,
+      "regressed": 0,
+      "maximum_delta": "23/32"
+    }
+  },
+  "primary_wins_also_attained_by_uniform": 8
+}

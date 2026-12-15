@@ -1,0 +1,13 @@
+{
+  "files": {
+    "PROTOCOL.json": "73bea5a7bf82ab5e27307f58c853c558b633013bf4dc8de241018104ad90d22c",
+    "PROTOCOL.md": "556a65daba6e27528418bd58095f4559b4ddb01fec39dff60bbac8d230b07ef7",
+    "run_study.py": "f370975c830bb132a15a7bd7690e2267debb08d77dff7940bd2e98e848384f7d",
+    "check_study.py": "36515c8146fc4085f9730925eb98105c958e09555d12a5b7d2630872b7297915",
+    "ENVIRONMENT.json": "ee8cf202eec337c1038ac3481686e2c12f0282d8e777d148b15f399adae8fa87",
+    "first-run/results.json": "a85b372fb34f358d1571cdb8953a6b4b795669efa4e7c0cca24de013d4880dc9",
+    "first-run/independent-validation.json": "6a76098824b303f12781520c602dc718989c359b34906481417877baf726cb3d",
+    "first-run/status.json": "755da8440d7602719c95ed94420f056db252a573c2b2e0ee74334e4c84eff65b",
+    "CONTROL_SUMMARY.json": "99e65db864e9d7b22d91ae10bbcc9f2da271ad8654477dd91a31ec42dba94fc7"
+  }
+}

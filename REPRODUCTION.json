@@ -1,0 +1,19 @@
+{
+  "state": "passed",
+  "files": [
+    {
+      "file": "results.json",
+      "sha256": "a85b372fb34f358d1571cdb8953a6b4b795669efa4e7c0cca24de013d4880dc9",
+      "fresh_equal": true
+    },
+    {
+      "file": "independent-validation.json",
+      "sha256": "6a76098824b303f12781520c602dc718989c359b34906481417877baf726cb3d",
+      "fresh_equal": true
+    }
+  ],
+  "cases": 840,
+  "signal_games": 1848,
+  "original_scientific_seals_unchanged": 9,
+  "scope": "Same-platform fresh execution and independent dual check, not cross-platform or universal fairness validation."
+}

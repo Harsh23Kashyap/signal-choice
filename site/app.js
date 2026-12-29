@@ -46,6 +46,8 @@ let index,
   stage = 1,
   motionOff = false,
   undo;
+let verified = false, reviewNote = "", loadError = "", loadMessage = "Loading the fixed study…", indexTicket = 0, activeTab = "bench";
+const reducedMotion = matchMedia("(prefers-reduced-motion:reduce)");
 let state = { caseId: "0060", signal: 0, method: "all" },
   draft = null;
 const pointer = document.createElement("div");
@@ -74,16 +76,37 @@ function stop() {
   document.documentElement.classList.remove('story-playing');
   if ($("stop")) $("stop").disabled = true;
 }
+function syncHeader() {
+  $("theme").textContent = "Dark view";
+  $("theme").setAttribute("aria-pressed", document.documentElement.classList.contains("dark"));
+  $("motion").textContent = "Reduce motion";
+  $("motion").setAttribute("aria-pressed", motionOff || reducedMotion.matches);
+  document.documentElement.classList.toggle("motion-disabled", motionOff || reducedMotion.matches);
+}
+function showIo() {
+  $("load-status").textContent = loadMessage;
+  $("load-error").hidden = !loadError;
+  $("error-text").textContent = loadError;
+  $("case-loading").hidden = verified || Boolean(loadError);
+  document.querySelectorAll('[data-example],#search,#channel-filter,#outcome-filter,#clear-search,#previous,#next,#table-filter,#table-prev,#table-next').forEach(el => { el.disabled = !index; });
+  if (index) {
+    $("previous").disabled = page === 0;
+    $("next").disabled = (page + 1) * 6 >= filtered().length;
+    const filter = $("table-filter").value, count = index.cases.filter(row => filter === "all" || (filter === "gain" ? compare(row.primary_delta, 0) > 0 : compare(row.primary_delta, 0) === 0)).length;
+    $("table-prev").disabled = tablePage === 0;
+    $("table-next").disabled = (tablePage + 1) * 20 >= count;
+  }
+}
 function ready(value) {
+  verified = value;
   $("case-data").hidden = !value;
   $("export").disabled = !value;
+  showIo();
 }
 function fail(error) {
+  loadError = `Saved case unavailable: ${error.message} Previous results are hidden and cannot be exported.`;
+  loadMessage = "Case not verified";
   ready(false);
-  $("load-error").hidden = false;
-  $("error-text").textContent =
-    `Saved case unavailable: ${error.message} Previous results are hidden and cannot be exported.`;
-  $("load-status").textContent = "Case not verified";
 }
 const notice = (message) => {
   $("review-status").textContent = message;
@@ -131,6 +154,7 @@ function filtered() {
   );
 }
 function browserList() {
+  if (!index) return;
   const rows = filtered();
   page = Math.max(0, Math.min(page, Math.ceil(rows.length / 6) - 1));
   $("case-list").innerHTML =
@@ -156,10 +180,9 @@ async function selectCase(id, configuration) {
   }
   const own = ++ticket;
   state.caseId = id;
+  loadError = "";
+  loadMessage = "Verifying the saved case and exact policy bounds…";
   ready(false);
-  $("load-error").hidden = true;
-  $("load-status").textContent =
-    "Verifying the saved case and exact policy bounds…";
   try {
     const record = await readCase(row);
     if (own !== ticket) return;
@@ -184,8 +207,8 @@ async function selectCase(id, configuration) {
       draft = configuration.draft.slice();
     }
     ready(true);
-    $("load-status").textContent =
-      "Saved case verified. Fractions and certificate equality are checked exactly in the browser.";
+    loadMessage = "Saved case verified. Fractions and certificate equality are checked exactly in the browser.";
+    showIo();
     $("case-summary").textContent = `Browse 840 fixed cases · selected ${id}`;
     browserList();
     render();
@@ -282,6 +305,11 @@ function posterior() {
     "</tbody></table>";
 }
 function render() {
+  if (!current || !verified) return;
+  $("signal").innerHTML = current.signals.map((_, i) => `<option value="${i}">Signal ${i + 1}</option>`).join("");
+  $("signal").value = state.signal;
+  $("case-summary").textContent = `Browse 840 fixed cases · selected ${state.caseId}`;
+  document.querySelectorAll("[data-example]").forEach(button => button.classList.toggle("selected", index.examples[button.dataset.example] === state.caseId));
   game = current.signals[state.signal];
   proof = checkCertificate(game);
   stats = policyStats(game, game[state.method].p);
@@ -414,6 +442,7 @@ function highlight(next) {
   ][stage - 1];
 }
 function tab(name) {
+  activeTab = name;
   stop();
   document
     .querySelectorAll(".workspace")
@@ -424,6 +453,7 @@ function tab(name) {
   });
 }
 function table() {
+  if (!index) return;
   const filter = $("table-filter").value,
     rows = index.cases.filter(
       (c) =>
@@ -446,6 +476,7 @@ function table() {
   $("table-next").disabled = (tablePage + 1) * 20 >= rows.length;
 }
 function scatter() {
+  if (!index) return;
   const phone = matchMedia("(max-width:650px)").matches,
     w = phone ? 450 : 800,
     span = w - 110;
@@ -467,7 +498,7 @@ function scatter() {
     `<line x1="65" y1="310" x2="${65 + span}" y2="50" class="edge" stroke-dasharray="5 5"/>${dots}<text x="${w / 2}" y="375" text-anchor="middle" font-size="17">Best two-action retention</text><text x="65" y="26" font-size="17">Full-mixture retention</text>`;
 }
 function configuration() {
-  return { ...state, draft: draft?.slice() || null, note: $("note").value };
+  return { ...state, draft: draft?.slice() || null, note: reviewNote };
 }
 async function applyConfiguration(saved) {
   if (
@@ -478,13 +509,14 @@ async function applyConfiguration(saved) {
     typeof saved.note !== "string"
   )
     throw new Error("Saved review format is invalid.");
-  $("note").value = saved.note.slice(0, 4000);
+  reviewNote = saved.note.slice(0, 4000);
+  $("note").value = reviewNote;
   tab("bench");
   if (!(await selectCase(saved.caseId, saved)))
     throw new Error("Saved case could not be restored; see the data error.");
 }
 function exportReview() {
-  if ($("case-data").hidden || $("export").disabled) return;
+  if (!verified || $("case-data").hidden || $("export").disabled) return;
   let derived = null;
   if (draft) {
     const total = draft.reduce((a, b) => a + b, 0);
@@ -529,7 +561,7 @@ document.addEventListener("click", (event) => {
   }
   if (b.dataset.example) {
     tab("bench");
-    selectCase(index.examples[b.dataset.example]);
+    if (index) selectCase(index.examples[b.dataset.example]);
     return;
   }
   if (b.dataset.case) {
@@ -572,16 +604,14 @@ document.addEventListener("click", (event) => {
       table();
       break;
     case "theme": {
-      const dark = document.documentElement.classList.toggle("dark");
-      b.textContent = dark ? "Light view" : "Dark view";
-      b.setAttribute("aria-pressed", dark);
+      document.documentElement.classList.toggle("dark");
+      syncHeader();
       break;
     }
     case "motion":
       motionOff = !motionOff;
-      b.textContent = motionOff ? "Motion on" : "Motion off";
-      b.setAttribute("aria-pressed", motionOff);
-      if (motionOff) stop();
+      syncHeader();
+      if (motionOff || reducedMotion.matches) stop();
       break;
     case "step":
       stop();
@@ -590,7 +620,7 @@ document.addEventListener("click", (event) => {
     case "play":
       stop();
       const instrumentBox=document.querySelector('.instrument').getBoundingClientRect();
-      if (motionOff || matchMedia("(prefers-reduced-motion:reduce)").matches || instrumentBox.bottom<=0 || instrumentBox.top>=innerHeight) {
+      if (motionOff || reducedMotion.matches || instrumentBox.bottom<=0 || instrumentBox.top>=innerHeight) {
         highlight((stage % 4) + 1);
         break;
       }
@@ -690,6 +720,7 @@ document.addEventListener("change", (event) => {
 });
 document.addEventListener("input", (event) => {
   const el = event.target;
+  if (el.id === "note") reviewNote = el.value;
   if (el.id === "search") {
     page = 0;
     browserList();
@@ -723,27 +754,43 @@ window.addEventListener("resize", () => {
   if (index) scatter();
 });
 new MutationObserver(() => {
-  if (current && $("case-data") && $("policy-buttons")) {
-    render();
+  stop();
+  ready(verified);
+  syncHeader();
+  tab(activeTab);
+  $("note").value = reviewNote;
+  if (index) {
     browserList();
     table();
     scatter();
-    observeInstrument();
   }
+  if (current && verified) render();
+  observeInstrument();
 }).observe($("ui-content"), { childList: true });
 async function boot() {
+  const own = ++indexTicket;
+  loadError = "";
+  loadMessage = "Loading the fixed study…";
+  ready(false);
   try {
     const response = await fetch("index.json", { cache: "no-cache" });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    index = await response.json();
-    if (index.cases?.length !== 840) throw new Error("Incomplete fixed cohort");
+    const record = await response.json();
+    if (own !== indexTicket) return;
+    if (record.cases?.length !== 840 || !record.examples || !record.cases.every(row => typeof row.id === "string" && typeof row.file === "string" && typeof row.sha256 === "string")) throw new Error("Incomplete fixed cohort");
+    index = record;
+    showIo();
     browserList();
     table();
     scatter();
     const id = new URL(location.href).searchParams.get("case");
     await selectCase(index.cases.some((x) => x.id === id) ? id : "0060");
   } catch (error) {
-    fail(error);
+    if (own === indexTicket) fail(error);
   }
 }
+reducedMotion.addEventListener("change", () => { syncHeader(); if (reducedMotion.matches) stop(); });
+document.addEventListener("focusin", stop);
+$("edit-btn").addEventListener("click", stop);
+syncHeader();
 boot();

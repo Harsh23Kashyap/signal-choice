@@ -8,8 +8,9 @@
       name="description"
       content="Inspect exact mixed policies, posterior probabilities and mathematical certificates in a fixed finite-menu study of fair decision making."
     />
-    <title>Signal / Choice — inspect the incentive</title>
-    <link rel="stylesheet" href="style.css" />
+    <title>Signal / Choice: inspect a shared policy</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%2335422d%27/%3E%3Cpath d=%27M16 5L5 26h22Z%27 fill=%27none%27 stroke=%27%23f0f2ed%27 stroke-width=%272%27/%3E%3C/svg%3E"/>
+    <link rel="stylesheet" href="style.css?v=9fd56ddb3bf6" />
     <style>
       :root {
         --font-scale: 1;
@@ -23,17 +24,17 @@
         <a class="brand" href="#">Signal <span>/</span> Choice</a>
         <div class="header-actions">
           <button id="theme" aria-pressed="false">Dark view</button
-          ><button id="motion" aria-pressed="false">Motion off</button>
+          ><button id="motion" aria-pressed="false">Reduce motion</button>
         </div>
       </header>
       <section class="intro">
         <h1>Two actions<br />can fall short.</h1>
         <div>
           <p class="lead">
-            A classifier can treat groups equally while leaving different
-            incentives to act. Open a finite example, compare the policies, and
-            check the certificate.
+            Use one action mix for every batch. Compare it with the best
+            two-action policy, then inspect the exact bound.
           </p>
+          <p class="intro-finding">24 of 840 cases improve; 816 tie.</p>
           <details class="scope">
             <summary>Authored examples, with a precise boundary</summary>
             <p>
@@ -98,6 +99,10 @@
               ><button id="next">Next cases</button>
             </div>
           </details>
+          <div id="case-loading" class="loading-instrument" aria-label="Policy data loading">
+            <svg viewBox="0 0 420 330" aria-hidden="true"><path d="M210 40L45 260h330Z" class="edge" stroke-width="2"/><circle cx="210" cy="170" r="12" class="point"/></svg>
+            <p>Verifying the saved policy and exact bound. Values appear after the case passes its checks.</p>
+          </div>
           <div id="case-data" hidden>
             <div class="case-heading">
               <div>
@@ -219,7 +224,7 @@
             </details>
             <section class="review">
               <div>
-                <h3>Keep the question with the evidence.</h3>
+                <h3>Review this policy.</h3>
                 <label
                   >Review note<textarea
                     id="note"
@@ -437,7 +442,7 @@
         </section>
       </div>
       <footer>
-        <span>Keep the incentives and the assumptions in view.</span
+        <span>840 fixed cases. Exact bounds and source assumptions retained.</span
         ><a href="https://arxiv.org/abs/1711.11066v2">Read the paper</a
         ><a href="https://github.com/Harsh23Kashyap/signal-choice"
           >Code & evidence</a
@@ -1719,7 +1724,7 @@
   </div>
 </div>
 <div
-  id="ui-editor-modal"
+  id="ui-editor-modal" role="dialog" aria-modal="true" aria-label="Edit presentation source" aria-hidden="true"
   style="
     display: none;
     position: fixed;
@@ -1822,7 +1827,7 @@
     </div>
     <div style="flex: 1; position: relative; overflow: hidden">
       <textarea
-        id="editor-area"
+        id="editor-area" aria-label="Presentation source"
         spellcheck="false"
         style="
           width: 100%;
@@ -2035,8 +2040,11 @@
 </div>
 
 <script>
-  // Font scale
-  let fs = parseFloat(localStorage.getItem("signal-atlas-font-scale") || "1");
+  function storedSetting(key, fallback) { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } }
+  function saveSetting(key, value) { try { localStorage.setItem(key, value); } catch {} }
+  let fs = Number(storedSetting("signal-choice-font-scale", "1"));
+  if (!Number.isFinite(fs)) fs = 1;
+  fs = Math.max(0.5, Math.min(2.5, fs));
   document.documentElement.style.setProperty("--font-scale", fs);
   document.getElementById("size-label").textContent =
     Math.round(fs * 100) + "%";
@@ -2046,7 +2054,7 @@
     document.documentElement.style.setProperty("--font-scale", fs);
     document.getElementById("size-label").textContent =
       Math.round(fs * 100) + "%";
-    localStorage.setItem("signal-atlas-font-scale", fs);
+    saveSetting("signal-choice-font-scale", fs);
   }
 
   // Draggable + corner snap
@@ -2058,10 +2066,9 @@
       elX,
       elY;
     const M = 16;
-    const saved = JSON.parse(
-      localStorage.getItem("signal-atlas-toolbar-pos") || "null",
-    );
-    if (saved) applyPos(saved);
+    let saved = null;
+    try { saved = JSON.parse(storedSetting("signal-choice-toolbar-pos", "null")); } catch {}
+    if (saved && typeof saved === "object" && ["top","bottom","left","right"].every(k => saved[k] == null || Number.isFinite(saved[k]))) applyPos(saved);
     function applyPos(p) {
       el.style.transition = "none";
       el.style.top = p.top != null ? p.top + "px" : "auto";
@@ -2092,7 +2099,7 @@
       }
       el.style.transition = "all 0.3s cubic-bezier(0.25,0.46,0.45,0.94)";
       applyPos(pos);
-      localStorage.setItem("signal-atlas-toolbar-pos", JSON.stringify(pos));
+      saveSetting("signal-choice-toolbar-pos", JSON.stringify(pos));
     }
     el.addEventListener("pointerdown", function (e) {
       if (e.target.closest("button")) return;
@@ -2178,29 +2185,23 @@
     isEditing = false;
   }
 
-  function downloadEdits() {
-    const content = document.getElementById("ui-content");
-    const styleEl = document.querySelector("head style");
-    const html =
-      '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>' +
-      document.title +
-      "</title>\n<style>\n" +
-      (styleEl ? styleEl.textContent : "") +
-      "\n</style>\n</head>\n<body>\n" +
-      content.innerHTML +
-      "\n</body>\n</html>";
-    const blob = new Blob([html], { type: "text/html" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download =
-      (document.title || "page").replace(/[^a-z0-9-]/gi, "-").toLowerCase() +
-      ".html";
-    a.click();
-    URL.revokeObjectURL(url);
+function downloadEdits() {
+  const original = document.getElementById('ui-content'), copy = original.cloneNode(true);
+  copy.removeAttribute('contenteditable'); copy.removeAttribute('style');
+  for (const control of copy.querySelectorAll('input,select,textarea,button')) {
+    const live = control.id ? document.getElementById(control.id) : null;
+    if (live && control.tagName === 'INPUT') { control.setAttribute('value', live.value); if (live.checked) control.setAttribute('checked',''); else control.removeAttribute('checked'); }
+    if (live && control.tagName === 'SELECT') Array.from(control.options).forEach(option => { if (option.value === live.value) option.setAttribute('selected',''); else option.removeAttribute('selected'); });
+    if (live && control.tagName === 'TEXTAREA') control.textContent = live.value;
+    control.disabled = true;
   }
+  const styles = Array.from(document.styleSheets).map(sheet => { try { return Array.from(sheet.cssRules, rule => rule.cssText).join('\n'); } catch { return ''; } }).join('\n');
+  const html = '<!DOCTYPE html>\n<html lang="en" class="' + document.documentElement.className + '" style="--font-scale:' + fs + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + document.title + '</title><style>' + styles + '</style></head><body class="' + document.body.className + '"><p style="padding:1rem">Static snapshot. Controls are disabled; use the hosted policy workbench for calculations.</p>' + copy.outerHTML + '</body></html>';
+  const url = URL.createObjectURL(new Blob([html], {type:'text/html'}));
+  const link = document.createElement('a'); link.href = url; link.download = 'signal-choice-static.html'; link.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+}
 
-  // Formatting helpers
   function togglePanel(id) {
     const panel = document.getElementById(id);
     const visible = panel.style.display !== "none";
@@ -2332,20 +2333,21 @@
     editorContentCache = "",
     editorStylesCache = "";
 
-  function openSourceEditor() {
-    const content = document.getElementById("ui-content");
-    const styleEl = document.querySelector("head style");
-    editorContentCache = content.innerHTML;
-    editorStylesCache = styleEl ? styleEl.textContent : "";
-    editorTab = "content";
-    document.getElementById("editor-area").value = editorContentCache;
-    updateEditorTabs();
-    updateLineNumbers();
-    document.getElementById("ui-editor-modal").style.display = "block";
-  }
-  function closeSourceEditor() {
-    document.getElementById("ui-editor-modal").style.display = "none";
-  }
+function openSourceEditor() {
+  const content = document.getElementById('ui-content');
+  const styleEl = document.querySelector('head style');
+  editorContentCache = content.innerHTML;
+  editorStylesCache = styleEl ? styleEl.textContent : '';
+  editorTab = 'content';
+  document.getElementById('editor-area').value = editorContentCache;
+  updateEditorTabs(); updateLineNumbers();
+  document.getElementById('ui-editor-modal').style.display = 'block';
+  document.getElementById('ui-editor-modal').setAttribute('aria-hidden','false');
+  for (const id of ['ui-content','ui-edit-bar','ui-toolbar']) document.getElementById(id).inert = true;
+  document.getElementById('editor-area').focus();
+}
+function closeSourceEditor() { document.getElementById('ui-editor-modal').style.display = 'none'; document.getElementById('ui-editor-modal').setAttribute('aria-hidden','true'); for (const id of ['ui-content','ui-edit-bar','ui-toolbar']) document.getElementById(id).inert = false; document.querySelector('#ui-edit-bar [onclick="openSourceEditor()"]')?.focus(); }
+
   function switchEditorTab(tab) {
     const area = document.getElementById("editor-area");
     if (editorTab === "content") editorContentCache = area.value;
@@ -2355,16 +2357,14 @@
     updateEditorTabs();
     updateLineNumbers();
   }
-  function updateEditorTabs() {
-    document.getElementById("tab-content").style.background =
-      editorTab === "content" ? "rgba(255,255,255,0.1)" : "transparent";
-    document.getElementById("tab-content").style.color =
-      editorTab === "content" ? "#CDD6F4" : "#6C7086";
-    document.getElementById("tab-styles").style.background =
-      editorTab === "styles" ? "rgba(255,255,255,0.1)" : "transparent";
-    document.getElementById("tab-styles").style.color =
-      editorTab === "styles" ? "#CDD6F4" : "#6C7086";
-  }
+
+function updateEditorTabs() {
+  document.getElementById('tab-content').style.background = editorTab === 'content' ? 'rgba(255,255,255,0.1)' : 'transparent';
+  document.getElementById('tab-content').style.color = editorTab === 'content' ? '#CDD6F4' : '#989DB0';
+  document.getElementById('tab-styles').style.background = editorTab === 'styles' ? 'rgba(255,255,255,0.1)' : 'transparent';
+  document.getElementById('tab-styles').style.color = editorTab === 'styles' ? '#CDD6F4' : '#989DB0';
+}
+
   function updateLineNumbers() {
     const area = document.getElementById("editor-area");
     document.getElementById("editor-lines").innerHTML = Array.from(
@@ -2384,7 +2384,7 @@
   document
     .getElementById("editor-area")
     .addEventListener("keydown", function (e) {
-      if (e.key === "Tab") {
+      if (e.key === "Tab" && !e.shiftKey) {
         e.preventDefault();
         const s = this.selectionStart;
         this.value =
@@ -2403,7 +2403,26 @@
     .addEventListener("scroll", function () {
       document.getElementById("editor-lines").scrollTop = this.scrollTop;
     });
+
+  for (const select of document.querySelectorAll('#ui-edit-bar select')) {
+    if (!select.hasAttribute('aria-label')) select.setAttribute('aria-label', select.title || 'Presentation font');
+  }
+  for (const button of document.querySelectorAll('#text-color-panel button,#bg-color-panel button,#border-panel button')) {
+    if (!button.hasAttribute('aria-label') && !button.textContent.trim()) {
+      const action = button.getAttribute('onclick') || '', color = action.match(/'([^']+)'/g)?.at(-1)?.replaceAll("'",'') || 'none';
+      button.setAttribute('aria-label', (button.closest('#text-color-panel') ? 'Text color ' : button.closest('#bg-color-panel') ? 'Highlight color ' : 'Border color ') + color);
+    }
+  }
+  document.addEventListener('keydown', event => {
+    const modal = document.getElementById('ui-editor-modal');
+    if (modal.style.display !== 'none' && event.key === 'Escape') { event.preventDefault(); closeSourceEditor(); return; }
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'e') { event.preventDefault(); openEditor(); return; }
+    if (modal.style.display === 'none' || event.key !== 'Tab' || event.defaultPrevented) return;
+    const nodes = Array.from(modal.querySelectorAll('button,textarea')).filter(e=>!e.disabled), first = nodes[0], last = nodes.at(-1);
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  });
 </script>
 
 
-<script type="module" src="app.js"></script></body></html>
+<script type="module" src="app.js?v=0ed43ded7c59"></script></body></html>

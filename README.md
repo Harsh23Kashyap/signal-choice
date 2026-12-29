@@ -1,5 +1,7 @@
 # Signal / Choice
 
+[Open the public workbench](https://harsh23kashyap.github.io/signal-choice/) · [Read the findings](FINDINGS.md) · [Inspect the fixed protocol](PROTOCOL.json)
+
 An exact finite-menu workbench for inspecting how a shared signal can leave different incentives to act. Choose a saved context, compare the full mixture with the strongest two-action, pure and uniform policies, inspect the limiting batch and mathematical certificate, then export a review. Draft action weights remain separate from the saved optimum.
 
 **Research source:** Andrew Morgan and Rafael Pass, [Paradoxes in Fair Computer-Aided Decision Making](https://arxiv.org/abs/1711.11066v2). The pinned 25-page paper motivates the distinction between fair treatment and multiplicative, ex-interim decision incentives. Its rational-fairness definition quantifies over every finite action space and utility function. A certificate for these fixed menus does not establish that universal property.

@@ -16,7 +16,19 @@
         --font-scale: 1;
       }
     </style>
-  </head>
+  <style>
+@media (max-width: 500px) {
+  main header, main nav, .header-actions { flex-wrap: wrap; }
+  main nav button { white-space: normal; }
+  .case-heading h2, .stage { overflow-wrap: anywhere; hyphens: auto; }
+  .search-row { grid-template-columns: minmax(0, 1fr); }
+  .flow-head, .example-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  main select { min-width: 0; max-width: 100%; overflow: clip; }
+  .intro h1 { font-size: clamp(2rem, 12vw, 4rem); overflow-wrap: anywhere; }
+  .pager { flex-wrap: wrap; }
+}
+</style>
+</head>
   <body>
     <a class="skip" href="#workspace">Skip to the policy bench</a>
     <main id="ui-content">
@@ -143,7 +155,7 @@
                 </details>
               </section>
               <section class="policy">
-                <h3>Use the same mix for every batch</h3>
+                <h3>Choose one mix across batches</h3>
                 <div
                   id="policy-buttons"
                   class="segmented"
@@ -164,7 +176,7 @@
                 <div id="policy-probabilities"></div>
               </section>
               <section class="utility">
-                <h3>Keep the worst batch visible</h3>
+                <h3>Check the result for the worst batch</h3>
                 <p class="small">
                   Utility as a share of that batch’s best group-aware action.
                   One is the upper control; a larger share means a smaller
